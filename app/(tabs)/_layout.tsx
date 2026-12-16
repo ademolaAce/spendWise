@@ -1,5 +1,7 @@
 import { Tabs } from 'expo-router';
 import { Ionicons, MaterialIcons } from '@expo/vector-icons';
+import React from 'react';
+import { red } from 'react-native-reanimated/lib/typescript/Colors';
 
 export default function TabLayout() {
   return (
@@ -17,11 +19,11 @@ export default function TabLayout() {
         name="home"
         options={{
           title: 'Home',
-          tabBarIcon: ({ color, size }) => (
+          tabBarIcon: ({ size, color }) => (
             <Ionicons
-              name="home-outline"
-              color={color}
-              size={size}
+              name="home"
+              size={20}
+              color={'blue'}
             />
           ),
         }}
@@ -31,11 +33,11 @@ export default function TabLayout() {
         name="report"
         options={{
           title: 'Reports',
-          tabBarIcon: ({ color, size }) => (
-            <MaterialIcons
+          tabBarIcon: ({ size, color }) => (
+            <Ionicons
               name="bar-chart"
-              color={color}
-              size={size}
+              size={20}
+              color={'black'}
             />
           ),
         }}

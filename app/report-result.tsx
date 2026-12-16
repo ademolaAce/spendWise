@@ -3,7 +3,7 @@ import React from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { Stack, useLocalSearchParams, router } from 'expo-router';
 
-import SafeAreaView from '@/components/SafaAreaView';
+import SafeAreaView from '@/components/SafeAreaView';
 import { Button } from '@/components/ui/button';
 
 export default function ReportResultScreen() {

@@ -1,0 +1,48 @@
+export const ARRAY_KEYS = [
+  'pageItems',
+  'data',
+  'options',
+  'items',
+  'results',
+  'offices',
+  'staff',
+  'clients',
+  'groups',
+  'centers',
+  'loanProducts',
+  'savingsProducts',
+  'currencies',
+  'funds',
+  'loanPurposes',
+  'content',
+];
+
+export const VALUE_KEYS = [
+  'id',
+  'officeId',
+  'staffId',
+  'clientId',
+  'groupId',
+  'centerId',
+  'loanProductId',
+  'savingsProductId',
+  'currencyCode',
+  'code',
+  'value',
+];
+
+export const LABEL_KEYS = [
+  'name',
+  'displayName',
+  'label',
+  'officeName',
+  'staffName',
+  'clientName',
+  'groupName',
+  'centerName',
+  'productName',
+  'currencyName',
+  'currencyCode',
+  'code',
+  'value',
+];

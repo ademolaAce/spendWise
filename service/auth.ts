@@ -1,124 +1,175 @@
+
 import * as SecureStore from 'expo-secure-store';
 
-const API_URL ='https://demobox.aheadbanker.com/fineract-provider/api/v1';
+import type {
+  LoginData,
+  AuthenticationResponse,
+  AuthenticationErrorResponse,
+  AuthData,
+} from '@/interface/authInterface';
 
-const AUTH_KEY = 'auth_key';
+const API_URL = process.env.EXPO_PUBLIC_API_URL?.replace(/\/+$/, '');
+
+const SESSION_ID_KEY = 'session_id';
 const USERNAME_KEY = 'username';
 const USER_ID_KEY = 'user_id';
-
-export interface AuthenticationResponse {
-  authenticated: boolean;
-  isTwoFactorAuthenticationRequired?: boolean;
-  base64EncodedAuthenticationKey?: string;
-  username?: string;
-  userId?: number;
-}
-
-export interface AuthenticationErrorResponse {
-  defaultUserMessage?: string;
-  developerMessage?: string;
-  errors?: Array<{
-    developerMessage?: string;
-    defaultUserMessage?: string;
-    userMessageGlobalisationCode?: string;
-  }>;
-}
-
-export interface AuthData {
-  authKey: string | null;
-  username: string | null;
-  userId: string | null;
-}
+const OFFICE_ID_KEY = 'office_id';
+const STAFF_ID_KEY = 'staff_id';
+const PERMISSIONS_KEY = 'permissions';
 
 export async function login(
   username: string,
   password: string
 ): Promise<AuthenticationResponse> {
+  if (!API_URL) {
+    throw new Error('API URL is not configured.');
+  }
+
   const response = await fetch(`${API_URL}/authentication`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
       'Fineract-Platform-TenantId': 'default',
+      'X-API-Key': process.env.EXPO_PUBLIC_API_KEY || '',
     },
-    body: JSON.stringify({ username, password }),
+    body: JSON.stringify({
+      username,
+      password,
+    }),
   });
 
-  const data: AuthenticationResponse | AuthenticationErrorResponse =
-    await response.json();
+  const result = await response.json();
 
-  if (!response.ok) {
-    const error = data as AuthenticationErrorResponse;
+  if (!response.ok || !result.success) {
+    const error = result as AuthenticationErrorResponse;
 
     throw new Error(
-      error.defaultUserMessage ||
-        error.developerMessage ||
-        'Unable to authenticate.'
+      error.errors?.defaultUserMessage ||
+      error.errors?.developerMessage ||
+      error.errors?.detail ||
+      error.message ||
+      'Unable to authenticate.'
     );
   }
 
-  const authData = data as AuthenticationResponse;
+  const authResponse = result as AuthenticationResponse;
+  const authData = authResponse.data;
 
-  if (!authData.authenticated) {
-    throw new Error('Authentication failed.');
+  if (!authData?.session_id || !authData?.userId) {
+    throw new Error('Invalid authentication response.');
   }
+
+  console.log('Authentication successful:', {
+    username: authData.username,
+    userId: authData.userId,
+    permissions: authData.permissions,
+  });
 
   if (!authData.isTwoFactorAuthenticationRequired) {
     await saveAuthData(authData);
   }
 
-  return authData;
+  return authResponse;
 }
 
 export async function saveAuthData(
-  data: AuthenticationResponse
+  data: LoginData
 ): Promise<void> {
-  const operations: Promise<void>[] = [];
+  const permissions = Array.isArray(data.permissions)
+    ? data.permissions
+    : [];
 
-  if (data.base64EncodedAuthenticationKey) {
-    operations.push(
-      SecureStore.setItemAsync(
-        AUTH_KEY,
-        data.base64EncodedAuthenticationKey
-      )
-    );
-  }
-
-  if (data.username) {
-    operations.push(
-      SecureStore.setItemAsync(USERNAME_KEY, data.username)
-    );
-  }
-
-  if (data.userId !== undefined) {
-    operations.push(
-      SecureStore.setItemAsync(USER_ID_KEY, String(data.userId))
-    );
-  }
-
-  await Promise.all(operations);
+  await Promise.all([
+    SecureStore.setItemAsync(SESSION_ID_KEY, data.session_id),
+    SecureStore.setItemAsync(USERNAME_KEY, data.username),
+    SecureStore.setItemAsync(USER_ID_KEY, String(data.userId)),
+    SecureStore.setItemAsync(OFFICE_ID_KEY, String(data.officeId)),
+    SecureStore.setItemAsync(STAFF_ID_KEY, String(data.staffId)),
+    SecureStore.setItemAsync(
+      PERMISSIONS_KEY,
+      JSON.stringify(permissions)
+    ),
+  ]);
 }
 
 export async function getAuthData(): Promise<AuthData> {
-  const [authKey, username, userId] = await Promise.all([
-    SecureStore.getItemAsync(AUTH_KEY),
+  const [
+    sessionId,
+    username,
+    userId,
+    officeId,
+    staffId,
+    storedPermissions,
+  ] = await Promise.all([
+    SecureStore.getItemAsync(SESSION_ID_KEY),
     SecureStore.getItemAsync(USERNAME_KEY),
     SecureStore.getItemAsync(USER_ID_KEY),
+    SecureStore.getItemAsync(OFFICE_ID_KEY),
+    SecureStore.getItemAsync(STAFF_ID_KEY),
+    SecureStore.getItemAsync(PERMISSIONS_KEY),
   ]);
 
-  return { authKey, username, userId };
+  let permissions: string[] = [];
+
+  try {
+    const parsed = storedPermissions
+      ? JSON.parse(storedPermissions)
+      : [];
+
+    permissions = Array.isArray(parsed)
+      ? parsed.filter(
+          (permission): permission is string =>
+            typeof permission === 'string'
+        )
+      : [];
+  } catch {
+    permissions = [];
+  }
+
+  return {
+    sessionId,
+    username,
+    userId,
+    officeId,
+    staffId,
+    permissions,
+  };
+}
+
+export async function getPermissions(): Promise<string[]> {
+  const authData = await getAuthData();
+  return authData.permissions ?? [];
+}
+
+export async function hasPermission(
+  permission: string
+): Promise<boolean> {
+  const permissions = await getPermissions();
+
+  return (
+    permissions.includes('ALL_FUNCTIONS') ||
+    permissions.includes(permission)
+  );
 }
 
 export async function logout(): Promise<void> {
   await Promise.all([
-    SecureStore.deleteItemAsync(AUTH_KEY),
+    SecureStore.deleteItemAsync(SESSION_ID_KEY),
     SecureStore.deleteItemAsync(USERNAME_KEY),
     SecureStore.deleteItemAsync(USER_ID_KEY),
+    SecureStore.deleteItemAsync(OFFICE_ID_KEY),
+    SecureStore.deleteItemAsync(STAFF_ID_KEY),
+    SecureStore.deleteItemAsync(PERMISSIONS_KEY),
   ]);
 }
 
 export async function forgetPassword(
   username: string
 ): Promise<unknown> {
+  if (!API_URL) {
+    throw new Error('API URL is not configured.');
+  }
+
   const response = await fetch(
     `${API_URL}/password/forgot-password`,
     {
@@ -126,20 +177,19 @@ export async function forgetPassword(
       headers: {
         'Content-Type': 'application/json',
         'Fineract-Platform-TenantId': 'default',
+        'X-API-Key': process.env.EXPO_PUBLIC_API_KEY || '',
       },
       body: JSON.stringify({ username }),
     }
   );
 
-  const data: AuthenticationErrorResponse = await response.json();
+  const result = await response.json();
 
-  if (!response.ok) {
+  if (!response.ok || result.success === false) {
     throw new Error(
-      data.defaultUserMessage ||
-        data.developerMessage ||
-        'Unable to reset password.'
+      result.message || 'Unable to reset password.'
     );
   }
 
-  return data;
+  return result;
 }

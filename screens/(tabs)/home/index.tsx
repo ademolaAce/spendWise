@@ -14,7 +14,7 @@ import {
   Building2,
 } from 'lucide-react-native';
 
-import SafeAreaView from '@/components/SafaAreaView';
+import SafeAreaView from '@/components/SafeAreaView';
 import LogoutButton from '@/components/logout-button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
