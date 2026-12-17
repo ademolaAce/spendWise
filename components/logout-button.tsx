@@ -2,6 +2,7 @@ import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
 import { logout } from '@/service/auth';
 import { router } from 'expo-router';
+import React from 'react';
 import { Alert } from 'react-native';
 
 export default function LogoutButton() {

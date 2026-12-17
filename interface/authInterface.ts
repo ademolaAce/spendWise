@@ -33,3 +33,48 @@ export interface AuthData {
   staffId: string | null;
   permissions: string[];
 }
+
+export interface ProfileData {
+  availableRoles: AvailableRole[]
+  email: string
+  firstname: string
+  id: number
+  isAccountNonLocked: boolean
+  isEnabled: boolean
+  isSelfServiceUser: boolean
+  lastname: string
+  officeId: number
+  officeName: string
+  passwordNeverExpires: boolean
+  selectedRoles: SelectedRole[]
+  staff: Staff
+  username: string
+}
+
+export interface AvailableRole {
+  description: string
+  disabled: boolean
+  id: number
+  name: string
+}
+
+export interface SelectedRole {
+  description: string
+  disabled: boolean
+  id: number
+  name: string
+}
+
+export interface Staff {
+  displayName: string
+  externalId: string
+  firstname: string
+  id: number
+  isActive: boolean
+  isLoanOfficer: boolean
+  joiningDate: string
+  lastname: string
+  mobileNo: string
+  officeId: number
+  officeName: string
+}

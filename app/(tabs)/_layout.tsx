@@ -1,43 +1,57 @@
-import { Tabs } from 'expo-router';
-import { Ionicons, MaterialIcons } from '@expo/vector-icons';
 import React from 'react';
-import { red } from 'react-native-reanimated/lib/typescript/Colors';
+import { Tabs } from 'expo-router';
+import { Ionicons } from '@expo/vector-icons';
 
 export default function TabLayout() {
   return (
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarStyle: {
-          backgroundColor: '#F9FAFB',
-        },
-        tabBarActiveTintColor: 'red',
+
+        tabBarActiveTintColor: '#2563EB',
         tabBarInactiveTintColor: '#9CA3AF',
+
+        tabBarStyle: {
+          backgroundColor: '#FFFFFF',
+          borderTopWidth: 1,
+          borderTopColor: '#E5E7EB',
+          height: 65,
+          paddingTop: 8,
+          paddingBottom: 8,
+          elevation: 0,
+        },
+
+        tabBarLabelStyle: {
+          fontSize: 11,
+          fontWeight: '600',
+        },
       }}
     >
+      {/* Home Tab */}
       <Tabs.Screen
         name="home"
         options={{
           title: 'Home',
-          tabBarIcon: ({ size, color }) => (
+          tabBarIcon: ({ color, size, focused }) => (
             <Ionicons
-              name="home"
-              size={20}
-              color={'blue'}
+              name={focused ? 'home' : 'home-outline'}
+              size={size}
+              color={color}
             />
           ),
         }}
       />
 
+      {/* Reports Tab */}
       <Tabs.Screen
         name="report"
         options={{
           title: 'Reports',
-          tabBarIcon: ({ size, color }) => (
+          tabBarIcon: ({ color, size, focused }) => (
             <Ionicons
-              name="bar-chart"
-              size={20}
-              color={'black'}
+              name={focused ? 'bar-chart' : 'bar-chart-outline'}
+              size={size}
+              color={color}
             />
           ),
         }}

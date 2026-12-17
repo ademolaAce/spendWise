@@ -6,7 +6,9 @@ import type {
   AuthenticationResponse,
   AuthenticationErrorResponse,
   AuthData,
+  ProfileData,
 } from '@/interface/authInterface';
+import { Alert } from 'react-native';
 
 const API_URL = process.env.EXPO_PUBLIC_API_URL?.replace(/\/+$/, '');
 
@@ -192,4 +194,105 @@ export async function forgetPassword(
   }
 
   return result;
+}
+
+
+export async function getProfile(
+  id: string
+): Promise<ProfileData> {
+  if (!API_URL) {
+    throw new Error('API URL is not configured.');
+  }
+
+  if (!id) {
+    throw new Error('User ID is missing.');
+  }
+
+  const sessionId = await SecureStore.getItemAsync(
+    SESSION_ID_KEY
+  );
+
+  if (!sessionId) {
+    throw new Error('Session expired. Please log in again.');
+  }
+
+  const response = await fetch(
+    `${API_URL}/users/${encodeURIComponent(id)}`,
+    {
+      method: 'GET',
+      headers: {
+        Accept: 'application/json',
+        'Fineract-Platform-TenantId': 'default',
+        'X-API-Key': process.env.EXPO_PUBLIC_API_KEY || '',
+        'X-Session-ID': sessionId,
+      },
+    }
+  );
+
+  const result = await response.json();
+
+  if (!response.ok || result.success === false) {
+    throw new Error(
+      result.message ||
+      result.errors?.defaultUserMessage ||
+      'Unable to load user profile.'
+    );
+  }
+
+  return result.data ?? result;
+}
+
+export async function changePassword(
+  newPassword: string,
+  confirmNewPassword: string
+): Promise<void> {
+  if (!API_URL) {
+    throw new Error('API URL is not configured.');
+  }
+
+  if (!newPassword) {
+    throw new Error('Please enter a new password.');
+  }
+
+  if (newPassword !== confirmNewPassword) {
+    throw new Error('Your new password and confirmation do not match.');
+  }
+
+  const [id, sessionId] = await Promise.all([
+    SecureStore.getItemAsync(USER_ID_KEY),
+    SecureStore.getItemAsync(SESSION_ID_KEY),
+  ]);
+
+  if (!id) {
+    throw new Error('User ID not found. Please log in again.');
+  }
+
+  if (!sessionId) {
+    throw new Error('Session expired. Please log in again.');
+  }
+
+  const response = await fetch(`${API_URL}/users/${encodeURIComponent(id)}`, {
+    method: 'PUT',
+    headers: {
+      Accept: 'application/json',
+      'Content-Type': 'application/json',
+      'Fineract-Platform-TenantId': 'default',
+      'X-API-Key': process.env.EXPO_PUBLIC_API_KEY || '',
+      'X-Session-ID': sessionId,
+    },
+    body: JSON.stringify({
+      password: newPassword,
+      repeatPassword: confirmNewPassword,
+    }),
+  });
+
+  const result = await response.json();
+
+  if (!response.ok || result.success === false) {
+    throw new Error(
+      result.message ||
+        result.errors?.defaultUserMessage ||
+        'Unable to change password.'
+    );
+  }
 }
