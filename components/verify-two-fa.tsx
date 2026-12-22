@@ -28,9 +28,11 @@ export function VerifyTwoFactorAuth() {
     <View className="gap-6">
       <Card className="border-border/0 sm:border-border pb-4 shadow-none sm:shadow-sm sm:shadow-black/5">
         <CardHeader>
-          <CardTitle className="text-center text-xl sm:text-left">Verify your two-factor authentication</CardTitle>
+          <CardTitle className="text-center text-xl sm:text-left">
+            <Text>Verify your two-factor authentication</Text>
+            </CardTitle>
           <CardDescription className="text-center sm:text-left">
-            Enter the verification code sent to m@example.com
+            <Text>Enter the verification code sent to m@example.com</Text>
           </CardDescription>
         </CardHeader>
         <CardContent className="gap-6">

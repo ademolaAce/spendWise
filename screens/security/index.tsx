@@ -362,25 +362,53 @@ const handleSubmitPassword = useCallback(async () => {
           </View>
 
           <View className="mt-3 gap-3">
-            {[
-              'Never share your password or authentication codes.',
-              'Use a strong and unique password.',
-              'Always sign out when using a shared device.',
-              'Report suspicious account activity immediately.',
-            ].map((tip, index) => (
-              <View key={index} className="flex-row items-start">
-                <Ionicons
-                  name="checkmark-circle-outline"
-                  size={17}
-                  color="#16A34A"
-                  style={{ marginTop: 2 }}
-                />
+            <View className="flex-row items-start">
+              <Ionicons
+                name="checkmark-circle-outline"
+                size={17}
+                color="#16A34A"
+                style={{ marginTop: 2 }}
+              />
+              <Text className="ml-2 flex-1 text-sm leading-5 text-muted-foreground">
+                Never share your password or authentication codes.
+              </Text>
+            </View>
 
-                <Text className="ml-2 flex-1 text-sm leading-5 text-muted-foreground">
-                  {tip}
-                </Text>
-              </View>
-            ))}
+            <View className="flex-row items-start">
+              <Ionicons
+                name="checkmark-circle-outline"
+                size={17}
+                color="#16A34A"
+                style={{ marginTop: 2 }}
+              />
+              <Text className="ml-2 flex-1 text-sm leading-5 text-muted-foreground">
+                Use a strong and unique password.
+              </Text>
+            </View>
+
+            <View className="flex-row items-start">
+              <Ionicons
+                name="checkmark-circle-outline"
+                size={17}
+                color="#16A34A"
+                style={{ marginTop: 2 }}
+              />
+              <Text className="ml-2 flex-1 text-sm leading-5 text-muted-foreground">
+                Always sign out when using a shared device.
+              </Text>
+            </View>
+
+            <View className="flex-row items-start">
+              <Ionicons
+                name="checkmark-circle-outline"
+                size={17}
+                color="#16A34A"
+                style={{ marginTop: 2 }}
+              />
+              <Text className="ml-2 flex-1 text-sm leading-5 text-muted-foreground">
+                Report suspicious account activity immediately.
+              </Text>
+            </View>
           </View>
         </View>
 
@@ -400,11 +428,11 @@ const handleSubmitPassword = useCallback(async () => {
 
           <DialogPrimitive.Content className="absolute left-5 right-5 top-1/2 -translate-y-1/2 rounded-2xl border border-border bg-background p-5 shadow-xl">
             <DialogPrimitive.Title className="text-xl font-bold text-foreground">
-              Change Password
+              <Text>Change Password</Text>
             </DialogPrimitive.Title>
 
             <DialogPrimitive.Description className="mb-5 mt-2 text-sm leading-5 text-muted-foreground">
-              Enter your current password and choose a new secure password.
+              <Text>Enter your current password and choose a new secure password.</Text>
             </DialogPrimitive.Description>
 
             <View className="gap-4">

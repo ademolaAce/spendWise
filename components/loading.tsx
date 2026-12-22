@@ -6,7 +6,7 @@ const Loading = () => {
         <View>
             <ActivityIndicator size="large" color="#2563EB" />
             <Text className="mt-3 text-gray-600">
-                Loading report...
+                Loading ...
             </Text>
         </View>
     )

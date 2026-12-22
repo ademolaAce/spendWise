@@ -109,6 +109,13 @@ export const REPORT_PARAMETER_MAP: Record<
     label: 'Currency',
     controlName: 'currencyId',
     type: 'select',
+    endpoint: 'currencies'
+  },
+
+    currencyCodeSelectOne: {
+    label: 'Currency',
+    controlName: 'currencyCode',
+    type: 'select',
     endpoint: 'currencies',
   },
 

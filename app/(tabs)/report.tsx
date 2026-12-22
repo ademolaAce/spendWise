@@ -1,2 +1,2 @@
-import ReportPage from "@/screens/(tabs)/report";
+import ReportPage from "@/screens/(tabs)/report/index2";
 export default () => <ReportPage />;
